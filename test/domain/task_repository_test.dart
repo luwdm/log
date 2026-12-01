@@ -19,67 +19,70 @@ void main() {
 
   tearDown(() => database.close());
 
+  Future<List<String>> openTitles() async => [
+    for (final task in await repository.watchOpenTasks().first) task.title,
+  ];
+
   group('TaskRepository', () {
-    test('stores tasks without a time of day', () async {
-      await repository.upsert(
-        title: 'Write report',
-        description: 'Quarterly numbers',
-        date: DateTime(2026, 11, 26, 15, 30),
-      );
+    test('adds new tasks below the existing open tasks', () async {
+      await repository.add('A');
+      await repository.add('B');
+      await repository.add('C');
 
-      final tasks = await repository.watchWeek(DateTime(2026, 11, 26)).first;
+      expect(await openTitles(), ['A', 'B', 'C']);
+    });
 
-      expect(tasks, [
-        Task(
-          id: 1,
-          title: 'Write report',
-          description: 'Quarterly numbers',
-          date: DateTime(2026, 11, 26),
-        ),
+    test('prioritizes the open tasks in the given order', () async {
+      await repository.add('A');
+      await repository.add('B');
+      await repository.add('C');
+
+      await repository.prioritize([3, 1, 2]);
+
+      expect(await openTitles(), ['C', 'A', 'B']);
+    });
+
+    test('completes a task with the completion date', () async {
+      await repository.add('A');
+      await repository.add('B');
+      final completedAt = DateTime(2026, 12, 1, 10, 30);
+
+      await repository.complete(1, completedAt: completedAt);
+
+      expect(await openTitles(), ['B']);
+      expect(await repository.watchCompletedTasks().first, [
+        Task(id: 1, title: 'A', completedAt: completedAt),
       ]);
     });
 
-    test('watches only the tasks from Monday to Sunday of a week', () async {
-      for (final day in [22, 23, 25, 29, 30]) {
-        await repository.upsert(
-          title: 'Day $day',
-          date: DateTime(2026, 11, day),
-        );
-      }
+    test('sorts completed tasks by completion date, latest first', () async {
+      await repository.add('A');
+      await repository.add('B');
+      await repository.complete(1, completedAt: DateTime(2026, 11, 30));
+      await repository.complete(2, completedAt: DateTime(2026, 12));
 
-      final tasks = await repository.watchWeek(DateTime(2026, 11, 26)).first;
+      final completed = await repository.watchCompletedTasks().first;
 
-      expect(tasks.map((task) => task.title), ['Day 23', 'Day 25', 'Day 29']);
+      expect(completed.map((task) => task.title), ['B', 'A']);
     });
 
-    test('updates an existing task', () async {
-      await repository.upsert(title: 'Draft', date: DateTime(2026, 11, 24));
-      await repository.upsert(
-        id: 1,
-        title: 'Final',
-        description: 'Done',
-        date: DateTime(2026, 11, 27),
-      );
+    test('reopens a task below the other open tasks', () async {
+      await repository.add('A');
+      await repository.add('B');
+      await repository.complete(1);
 
-      final tasks = await repository.watchWeek(DateTime(2026, 11, 24)).first;
+      await repository.reopen(1);
 
-      expect(tasks, [
-        Task(
-          id: 1,
-          title: 'Final',
-          description: 'Done',
-          date: DateTime(2026, 11, 27),
-        ),
-      ]);
+      expect(await openTitles(), ['B', 'A']);
+      expect(await repository.watchCompletedTasks().first, isEmpty);
     });
 
     test('deletes a task', () async {
-      await repository.upsert(title: 'Task', date: DateTime(2026, 11, 24));
+      await repository.add('A');
+
       await repository.delete(1);
 
-      final tasks = await repository.watchWeek(DateTime(2026, 11, 24)).first;
-
-      expect(tasks, isEmpty);
+      expect(await openTitles(), isEmpty);
     });
   });
 }

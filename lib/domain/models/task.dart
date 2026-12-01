@@ -1,14 +1,15 @@
 import 'package:equatable/equatable.dart';
 
-/// A task planned for a day of the week.
+/// A task of the work log.
 class const Task({
   required final int id,
   required final String title,
-  required final String description,
 
-  /// The day the task is planned for, without a time of day.
-  required final DateTime date,
+  /// When the task was completed, or null if the task is still open.
+  final DateTime? completedAt,
 }) with Equatable {
+  bool get isCompleted => completedAt != null;
+
   @override
-  List<Object?> get props => [id, title, description, date];
+  List<Object?> get props => [id, title, completedAt];
 }

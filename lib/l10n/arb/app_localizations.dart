@@ -238,89 +238,47 @@ abstract class AppLocalizations {
   /// **'This field is required'**
   String get thisFieldIsRequired;
 
-  /// Title of the task board
+  /// Hint of the input to add a task
   ///
   /// In en, this message translates to:
-  /// **'Week'**
-  String get taskBoard;
+  /// **'What needs to be done?'**
+  String get whatNeedsToBeDone;
 
-  /// Title of the task board showing the first day of the week
+  /// Header of the open tasks, the most important one first
   ///
   /// In en, this message translates to:
-  /// **'Week of {date}'**
-  String weekOfDateFormat(DateTime date);
+  /// **'Open'**
+  String get openTasks;
 
-  /// Weekday in a task board column header
+  /// Header of the completed tasks
   ///
   /// In en, this message translates to:
-  /// **'{date}'**
-  String taskBoardWeekdayFormat(DateTime date);
+  /// **'Done'**
+  String get completedTasks;
 
-  /// Date in a task board column header
+  /// Shown when there are no open tasks
   ///
   /// In en, this message translates to:
-  /// **'{date}'**
-  String taskBoardDayFormat(DateTime date);
+  /// **'No open tasks. Add one above.'**
+  String get noOpenTasks;
 
-  /// Date of a task in the task form
+  /// Tooltip of the drag handle of an open task
   ///
   /// In en, this message translates to:
-  /// **'{date}'**
-  String taskDateFormat(DateTime date);
+  /// **'Drag to prioritize'**
+  String get dragToPrioritize;
 
-  /// Tooltip of the previous week button
+  /// Tooltip of the delete task button
   ///
   /// In en, this message translates to:
-  /// **'Previous week'**
-  String get previousWeek;
-
-  /// Tooltip of the next week button
-  ///
-  /// In en, this message translates to:
-  /// **'Next week'**
-  String get nextWeek;
-
-  /// Jump to the current week
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get today;
-
-  /// Shown in a day column without tasks
-  ///
-  /// In en, this message translates to:
-  /// **'No tasks'**
-  String get noTasks;
-
-  /// Title of the task form when updating a task
-  ///
-  /// In en, this message translates to:
-  /// **'Edit Task'**
-  String get editTask;
-
-  /// Label of the task description input
-  ///
-  /// In en, this message translates to:
-  /// **'Description (optional)'**
-  String get descriptionOptional;
-
-  /// Label of the task day input
-  ///
-  /// In en, this message translates to:
-  /// **'Day'**
-  String get day;
-
-  /// Delete task
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Task'**
+  /// **'Delete task'**
   String get deleteTask;
 
-  /// Info when user is about to delete the task
+  /// Date a task was completed
   ///
   /// In en, this message translates to:
-  /// **'This task will be deleted permanently. Are you sure?'**
-  String get infoWhenUserIsAboutToDeleteTheTask;
+  /// **'Done on {date}'**
+  String taskCompletedOnDateFormat(DateTime date);
 
   /// Generic error message
   ///

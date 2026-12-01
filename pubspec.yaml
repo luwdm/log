@@ -8,7 +8,6 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  bloc_concurrency: ^0.3.1
   drift: ^2.34.4
   drift_flutter: ^0.3.1
   equatable: ^3.0.0

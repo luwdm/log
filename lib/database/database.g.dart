@@ -396,29 +396,30 @@ class $TaskTableTable extends TaskTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
   );
   @override
-  late final GeneratedColumn<String> description = GeneratedColumn<String>(
-    'description',
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
     aliasedName,
     false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _dateMeta = const VerificationMeta('date');
-  @override
-  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
-    'date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, title, description, date];
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, title, position, completedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -442,22 +443,22 @@ class $TaskTableTable extends TaskTable
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
-    if (data.containsKey('description')) {
+    if (data.containsKey('position')) {
       context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
       );
     } else if (isInserting) {
-      context.missing(_dateMeta);
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
     }
     return context;
   }
@@ -476,14 +477,14 @@ class $TaskTableTable extends TaskTable
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
-      description: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}description'],
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
       )!,
-      date: attachedDatabase.typeMapping.read(
+      completedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}date'],
-      )!,
+        data['${effectivePrefix}completed_at'],
+      ),
     );
   }
 
@@ -496,23 +497,27 @@ class $TaskTableTable extends TaskTable
 class TaskTableData extends DataClass implements Insertable<TaskTableData> {
   final int id;
   final String title;
-  final String description;
 
-  /// The day the task is planned for, stored without a time of day.
-  final DateTime date;
+  /// The priority of an open task. Lower positions are more important.
+  final int position;
+
+  /// When the task was completed, or null if the task is still open.
+  final DateTime? completedAt;
   const TaskTableData({
     required this.id,
     required this.title,
-    required this.description,
-    required this.date,
+    required this.position,
+    this.completedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['title'] = Variable<String>(title);
-    map['description'] = Variable<String>(description);
-    map['date'] = Variable<DateTime>(date);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     return map;
   }
 
@@ -520,8 +525,10 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     return TaskTableCompanion(
       id: Value(id),
       title: Value(title),
-      description: Value(description),
-      date: Value(date),
+      position: Value(position),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
     );
   }
 
@@ -533,8 +540,8 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     return TaskTableData(
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
-      description: serializer.fromJson<String>(json['description']),
-      date: serializer.fromJson<DateTime>(json['date']),
+      position: serializer.fromJson<int>(json['position']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
     );
   }
   @override
@@ -543,30 +550,30 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
-      'description': serializer.toJson<String>(description),
-      'date': serializer.toJson<DateTime>(date),
+      'position': serializer.toJson<int>(position),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
     };
   }
 
   TaskTableData copyWith({
     int? id,
     String? title,
-    String? description,
-    DateTime? date,
+    int? position,
+    Value<DateTime?> completedAt = const Value.absent(),
   }) => TaskTableData(
     id: id ?? this.id,
     title: title ?? this.title,
-    description: description ?? this.description,
-    date: date ?? this.date,
+    position: position ?? this.position,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
   );
   TaskTableData copyWithCompanion(TaskTableCompanion data) {
     return TaskTableData(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
-      date: data.date.present ? data.date.value : this.date,
+      position: data.position.present ? data.position.value : this.position,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
     );
   }
 
@@ -575,67 +582,67 @@ class TaskTableData extends DataClass implements Insertable<TaskTableData> {
     return (StringBuffer('TaskTableData(')
           ..write('id: $id, ')
           ..write('title: $title, ')
-          ..write('description: $description, ')
-          ..write('date: $date')
+          ..write('position: $position, ')
+          ..write('completedAt: $completedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, title, description, date);
+  int get hashCode => Object.hash(id, title, position, completedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TaskTableData &&
           other.id == this.id &&
           other.title == this.title &&
-          other.description == this.description &&
-          other.date == this.date);
+          other.position == this.position &&
+          other.completedAt == this.completedAt);
 }
 
 class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
   final Value<int> id;
   final Value<String> title;
-  final Value<String> description;
-  final Value<DateTime> date;
+  final Value<int> position;
+  final Value<DateTime?> completedAt;
   const TaskTableCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
-    this.description = const Value.absent(),
-    this.date = const Value.absent(),
+    this.position = const Value.absent(),
+    this.completedAt = const Value.absent(),
   });
   TaskTableCompanion.insert({
     this.id = const Value.absent(),
     required String title,
-    this.description = const Value.absent(),
-    required DateTime date,
+    required int position,
+    this.completedAt = const Value.absent(),
   }) : title = Value(title),
-       date = Value(date);
+       position = Value(position);
   static Insertable<TaskTableData> custom({
     Expression<int>? id,
     Expression<String>? title,
-    Expression<String>? description,
-    Expression<DateTime>? date,
+    Expression<int>? position,
+    Expression<DateTime>? completedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (title != null) 'title': title,
-      if (description != null) 'description': description,
-      if (date != null) 'date': date,
+      if (position != null) 'position': position,
+      if (completedAt != null) 'completed_at': completedAt,
     });
   }
 
   TaskTableCompanion copyWith({
     Value<int>? id,
     Value<String>? title,
-    Value<String>? description,
-    Value<DateTime>? date,
+    Value<int>? position,
+    Value<DateTime?>? completedAt,
   }) {
     return TaskTableCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
-      description: description ?? this.description,
-      date: date ?? this.date,
+      position: position ?? this.position,
+      completedAt: completedAt ?? this.completedAt,
     );
   }
 
@@ -648,11 +655,11 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
-    if (description.present) {
-      map['description'] = Variable<String>(description.value);
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
     }
-    if (date.present) {
-      map['date'] = Variable<DateTime>(date.value);
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
     return map;
   }
@@ -662,8 +669,8 @@ class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
     return (StringBuffer('TaskTableCompanion(')
           ..write('id: $id, ')
           ..write('title: $title, ')
-          ..write('description: $description, ')
-          ..write('date: $date')
+          ..write('position: $position, ')
+          ..write('completedAt: $completedAt')
           ..write(')'))
         .toString();
   }
@@ -888,14 +895,14 @@ typedef $$LogTableTableProcessedTableManager =
 typedef $$TaskTableTableCreateCompanionBuilder = TaskTableCompanion Function({
   Value<int> id,
   required String title,
-  Value<String> description,
-  required DateTime date,
+  required int position,
+  Value<DateTime?> completedAt,
 });
 typedef $$TaskTableTableUpdateCompanionBuilder = TaskTableCompanion Function({
   Value<int> id,
   Value<String> title,
-  Value<String> description,
-  Value<DateTime> date,
+  Value<int> position,
+  Value<DateTime?> completedAt,
 });
 
 class $$TaskTableTableFilterComposer
@@ -917,13 +924,13 @@ class $$TaskTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get date => $composableBuilder(
-    column: $table.date,
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -947,13 +954,13 @@ class $$TaskTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get date => $composableBuilder(
-    column: $table.date,
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -973,13 +980,13 @@ class $$TaskTableTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => column,
   );
-
-  GeneratedColumn<DateTime> get date =>
-      $composableBuilder(column: $table.date, builder: (column) => column);
 }
 
 class $$TaskTableTableTableManager
@@ -1015,25 +1022,25 @@ class $$TaskTableTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
-                Value<String> description = const Value.absent(),
-                Value<DateTime> date = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
               }) => TaskTableCompanion(
                 id: id,
                 title: title,
-                description: description,
-                date: date,
+                position: position,
+                completedAt: completedAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String title,
-                Value<String> description = const Value.absent(),
-                required DateTime date,
+                required int position,
+                Value<DateTime?> completedAt = const Value.absent(),
               }) => TaskTableCompanion.insert(
                 id: id,
                 title: title,
-                description: description,
-                date: date,
+                position: position,
+                completedAt: completedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

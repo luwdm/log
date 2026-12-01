@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart';
 
-/// A task planned for a specific day of the week.
+/// A task of the work log.
 class TaskTable extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title => text().withLength(min: 1)();
-  TextColumn get description => text().withDefault(const Constant(''))();
 
-  /// The day the task is planned for, stored without a time of day.
-  DateTimeColumn get date => dateTime()();
+  /// The priority of an open task. Lower positions are more important.
+  IntColumn get position => integer()();
+
+  /// When the task was completed, or null if the task is still open.
+  DateTimeColumn get completedAt => dateTime().nullable()();
 }
