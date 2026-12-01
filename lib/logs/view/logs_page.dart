@@ -34,6 +34,11 @@ class const LogsPageView({super.key}) extends StatelessWidget {
           SliverAppBar(
             title: Text(l10n.logs),
             centerTitle: true,
+            leading: IconButton(
+              tooltip: l10n.tasks,
+              onPressed: () => const TasksRoute().go(context),
+              icon: const Icon(Icons.checklist),
+            ),
             actions: const [AddLogButton(), SizedBox(width: 16)],
           ),
           const SliverPadding(

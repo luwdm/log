@@ -237,6 +237,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This field is required'**
   String get thisFieldIsRequired;
+
+  /// Hint of the input to add a task
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be done?'**
+  String get whatNeedsToBeDone;
+
+  /// Header of the open tasks, the most important one first
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openTasks;
+
+  /// Header of the completed tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get completedTasks;
+
+  /// Shown when there are no open tasks
+  ///
+  /// In en, this message translates to:
+  /// **'No open tasks. Add one above.'**
+  String get noOpenTasks;
+
+  /// Tooltip of the drag handle of an open task
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to prioritize'**
+  String get dragToPrioritize;
+
+  /// Tooltip of the delete task button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get deleteTask;
+
+  /// Date a task was completed
+  ///
+  /// In en, this message translates to:
+  /// **'Done on {date}'**
+  String taskCompletedOnDateFormat(DateTime date);
+
+  /// Generic error message
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get somethingWentWrong;
 }
 
 class _AppLocalizationsDelegate

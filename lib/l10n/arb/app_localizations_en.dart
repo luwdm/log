@@ -89,4 +89,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisFieldIsRequired => 'This field is required';
+
+  @override
+  String get whatNeedsToBeDone => 'What needs to be done?';
+
+  @override
+  String get openTasks => 'Open';
+
+  @override
+  String get completedTasks => 'Done';
+
+  @override
+  String get noOpenTasks => 'No open tasks. Add one above.';
+
+  @override
+  String get dragToPrioritize => 'Drag to prioritize';
+
+  @override
+  String get deleteTask => 'Delete task';
+
+  @override
+  String taskCompletedOnDateFormat(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Done on $dateString';
+  }
+
+  @override
+  String get somethingWentWrong => 'Something went wrong.';
 }

@@ -367,15 +367,325 @@ class LogTableCompanion extends UpdateCompanion<LogTableData> {
   }
 }
 
+class $TaskTableTable extends TaskTable
+    with TableInfo<$TaskTableTable, TaskTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TaskTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, title, position, completedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+    );
+  }
+
+  @override
+  $TaskTableTable createAlias(String alias) {
+    return $TaskTableTable(attachedDatabase, alias);
+  }
+}
+
+class TaskTableData extends DataClass implements Insertable<TaskTableData> {
+  final int id;
+  final String title;
+
+  /// The priority of an open task. Lower positions are more important.
+  final int position;
+
+  /// When the task was completed, or null if the task is still open.
+  final DateTime? completedAt;
+  const TaskTableData({
+    required this.id,
+    required this.title,
+    required this.position,
+    this.completedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    return map;
+  }
+
+  TaskTableCompanion toCompanion(bool nullToAbsent) {
+    return TaskTableCompanion(
+      id: Value(id),
+      title: Value(title),
+      position: Value(position),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+    );
+  }
+
+  factory TaskTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskTableData(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      position: serializer.fromJson<int>(json['position']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'position': serializer.toJson<int>(position),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+    };
+  }
+
+  TaskTableData copyWith({
+    int? id,
+    String? title,
+    int? position,
+    Value<DateTime?> completedAt = const Value.absent(),
+  }) => TaskTableData(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    position: position ?? this.position,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+  );
+  TaskTableData copyWithCompanion(TaskTableCompanion data) {
+    return TaskTableData(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      position: data.position.present ? data.position.value : this.position,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTableData(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('position: $position, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, position, completedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskTableData &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.position == this.position &&
+          other.completedAt == this.completedAt);
+}
+
+class TaskTableCompanion extends UpdateCompanion<TaskTableData> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<int> position;
+  final Value<DateTime?> completedAt;
+  const TaskTableCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.position = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  });
+  TaskTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    required int position,
+    this.completedAt = const Value.absent(),
+  }) : title = Value(title),
+       position = Value(position);
+  static Insertable<TaskTableData> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<int>? position,
+    Expression<DateTime>? completedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (position != null) 'position': position,
+      if (completedAt != null) 'completed_at': completedAt,
+    });
+  }
+
+  TaskTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<int>? position,
+    Value<DateTime?>? completedAt,
+  }) {
+    return TaskTableCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      position: position ?? this.position,
+      completedAt: completedAt ?? this.completedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTableCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('position: $position, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Database extends GeneratedDatabase {
   _$Database(QueryExecutor e) : super(e);
   $DatabaseManager get managers => $DatabaseManager(this);
   late final $LogTableTable logTable = $LogTableTable(this);
+  late final $TaskTableTable taskTable = $TaskTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [logTable];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [logTable, taskTable];
 }
 
 typedef $$LogTableTableCreateCompanionBuilder = LogTableCompanion Function({
@@ -582,10 +892,196 @@ typedef $$LogTableTableProcessedTableManager =
       LogTableData,
       PrefetchHooks Function()
     >;
+typedef $$TaskTableTableCreateCompanionBuilder = TaskTableCompanion Function({
+  Value<int> id,
+  required String title,
+  required int position,
+  Value<DateTime?> completedAt,
+});
+typedef $$TaskTableTableUpdateCompanionBuilder = TaskTableCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<int> position,
+  Value<DateTime?> completedAt,
+});
+
+class $$TaskTableTableFilterComposer
+    extends Composer<_$Database, $TaskTableTable> {
+  $$TaskTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TaskTableTableOrderingComposer
+    extends Composer<_$Database, $TaskTableTable> {
+  $$TaskTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TaskTableTableAnnotationComposer
+    extends Composer<_$Database, $TaskTableTable> {
+  $$TaskTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$TaskTableTableTableManager
+    extends
+        RootTableManager<
+          _$Database,
+          $TaskTableTable,
+          TaskTableData,
+          $$TaskTableTableFilterComposer,
+          $$TaskTableTableOrderingComposer,
+          $$TaskTableTableAnnotationComposer,
+          $$TaskTableTableCreateCompanionBuilder,
+          $$TaskTableTableUpdateCompanionBuilder,
+          (
+            TaskTableData,
+            BaseReferences<_$Database, $TaskTableTable, TaskTableData>,
+          ),
+          TaskTableData,
+          PrefetchHooks Function()
+        > {
+  $$TaskTableTableTableManager(_$Database db, $TaskTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TaskTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TaskTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TaskTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+              }) => TaskTableCompanion(
+                id: id,
+                title: title,
+                position: position,
+                completedAt: completedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                required int position,
+                Value<DateTime?> completedAt = const Value.absent(),
+              }) => TaskTableCompanion.insert(
+                id: id,
+                title: title,
+                position: position,
+                completedAt: completedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TaskTableTable, TaskTableData>(table),
+                  BaseReferences<_$Database, $TaskTableTable, TaskTableData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TaskTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Database,
+      $TaskTableTable,
+      TaskTableData,
+      $$TaskTableTableFilterComposer,
+      $$TaskTableTableOrderingComposer,
+      $$TaskTableTableAnnotationComposer,
+      $$TaskTableTableCreateCompanionBuilder,
+      $$TaskTableTableUpdateCompanionBuilder,
+      (
+        TaskTableData,
+        BaseReferences<_$Database, $TaskTableTable, TaskTableData>,
+      ),
+      TaskTableData,
+      PrefetchHooks Function()
+    >;
 
 class $DatabaseManager {
   final _$Database _db;
   $DatabaseManager(this._db);
   $$LogTableTableTableManager get logTable =>
       $$LogTableTableTableManager(_db, _db.logTable);
+  $$TaskTableTableTableManager get taskTable =>
+      $$TaskTableTableTableManager(_db, _db.taskTable);
 }

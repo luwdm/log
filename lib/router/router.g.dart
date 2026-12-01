@@ -6,7 +6,7 @@ part of 'router.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$logsRoute];
+List<RouteBase> get $appRoutes => [$logsRoute, $tasksRoute];
 
 RouteBase get $logsRoute => GoRouteData.$route(
   path: '/logs',
@@ -89,4 +89,30 @@ mixin $UpdateLogRoute on GoRouteData {
   @override
   void replace(BuildContext context) =>
       context.replace(location, extra: _self.$extra);
+}
+
+RouteBase get $tasksRoute => GoRouteData.$route(
+  path: '/tasks',
+  hasOverriddenOnExit: false,
+  factory: $TasksRoute._fromState,
+);
+
+mixin $TasksRoute on GoRouteData {
+  static TasksRoute _fromState(GoRouterState state) => const TasksRoute();
+
+  @override
+  String get location => GoRouteData.$location('/tasks');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }

@@ -77,7 +77,7 @@
     "description": "Logster intro"
   },
   "intro": "Intro",
-  "@intro": { 
+  "@intro": {
     "description": "intro"
   },
   "logDateFormat": "{date}",
@@ -101,5 +101,43 @@
   "thisFieldIsRequired": "This field is required",
   "@thisFieldIsRequired": {
     "description": "This field is required"
+  },
+  "whatNeedsToBeDone": "What needs to be done?",
+  "@whatNeedsToBeDone": {
+    "description": "Hint of the input to add a task"
+  },
+  "openTasks": "Open",
+  "@openTasks": {
+    "description": "Header of the open tasks, the most important one first"
+  },
+  "completedTasks": "Done",
+  "@completedTasks": {
+    "description": "Header of the completed tasks"
+  },
+  "noOpenTasks": "No open tasks. Add one above.",
+  "@noOpenTasks": {
+    "description": "Shown when there are no open tasks"
+  },
+  "dragToPrioritize": "Drag to prioritize",
+  "@dragToPrioritize": {
+    "description": "Tooltip of the drag handle of an open task"
+  },
+  "deleteTask": "Delete task",
+  "@deleteTask": {
+    "description": "Tooltip of the delete task button"
+  },
+  "taskCompletedOnDateFormat": "Done on {date}",
+  "@taskCompletedOnDateFormat": {
+    "description": "Date a task was completed",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "somethingWentWrong": "Something went wrong.",
+  "@somethingWentWrong": {
+    "description": "Generic error message"
   }
 }
